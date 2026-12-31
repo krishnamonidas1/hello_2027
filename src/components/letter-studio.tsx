@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
+import { useOnce } from "@/lib/once";
 import { LETTER_FIELDS, letterSchema, type Letter } from "@/lib/letter";
 import { recall, remember, saveFile, shareFiles, toPngFile, whatsApp } from "@/lib/image";
 import { THEMES, THEME_IDS } from "@/lib/wish";
@@ -22,6 +23,7 @@ export function LetterStudio({ stored }: { stored: boolean }) {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<Letter | null>(null);
   const card = useRef<HTMLDivElement>(null);
+  const once = useOnce();
   const set = (k: keyof Letter, v: string) => setLetter((l) => ({ ...l, [k]: v }));
 
   useEffect(() => {
@@ -36,13 +38,18 @@ export function LetterStudio({ stored }: { stored: boolean }) {
     setStatus("");
     if (keep && !stored) setStatus(remember("hello2027-letter", parsed.data) ? "Saved on this device only." : "This browser would not save it. Download the image instead.");
     if (keep && stored) {
-      setBusy(true);
-      try {
-        const res = await fetch("/api/letters", { method: "POST", body: JSON.stringify(parsed.data) });
-        const data = await res.json();
-        setStatus(res.ok ? `Saved. Keep this private link: ${location.origin}/letter/${data.id}` : data.error);
-      } catch { setStatus("Could not save while offline. Download the image instead."); }
-      setBusy(false);
+      let saving = false;
+      await once.run(parsed.data, async (requestId) => {
+        saving = true;
+        setBusy(true);
+        try {
+          const res = await fetch("/api/letters", { method: "POST", body: JSON.stringify({ ...parsed.data, requestId }) });
+          const data = await res.json();
+          setStatus(res.ok ? `Saved. Keep this private link: ${location.origin}/letter/${data.id}` : data.error);
+        } catch { setStatus("Could not save while offline. Download the image instead."); }
+        setBusy(false);
+      });
+      if (!saving) return; // a second tap while the first is still saving
     }
     setDone(true);
     window.scrollTo({ top: 0 });

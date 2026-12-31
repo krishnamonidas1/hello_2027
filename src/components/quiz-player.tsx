@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { verdict } from "@/lib/quiz";
+import { useOnce } from "@/lib/once";
+import { ReportLink } from "./report-link";
 import { whatsApp } from "@/lib/image";
 import { THEMES, type Wish } from "@/lib/wish";
 
@@ -14,6 +16,7 @@ export function QuizPlayer({ id, creator, theme, questions }: Props) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const t = THEMES[theme];
+  const once = useOnce();
 
   return (
     <main className="mx-auto max-w-xl px-4 pt-24 pb-16">
@@ -32,14 +35,17 @@ export function QuizPlayer({ id, creator, theme, questions }: Props) {
       <form className="mt-5 space-y-4" onSubmit={async (e) => {
         e.preventDefault();
         if (!name.trim() || answers.includes(-1)) return setStatus("Add your name and answer all five.");
-        setBusy(true); setStatus("");
-        try {
-          const res = await fetch(`/api/quizzes/${id}/responses`, { method: "POST", body: JSON.stringify({ name, answers }) });
-          const data = await res.json();
-          if (res.ok) { setResult(data); window.scrollTo({ top: 0 }); } else setStatus(data.error);
-        } catch { setStatus("You seem to be offline. Please try again."); }
-        setBusy(false);
+        await once.run({ name, answers }, async (requestId) => {
+          setBusy(true); setStatus("");
+          try {
+            const res = await fetch(`/api/quizzes/${id}/responses`, { method: "POST", body: JSON.stringify({ name, answers, requestId }) });
+            const data = await res.json();
+            if (res.ok) { setResult(data); window.scrollTo({ top: 0 }); } else setStatus(data.error);
+          } catch { setStatus("You seem to be offline. Please try again."); }
+          setBusy(false);
+        });
       }}>
+        {!result && <p className="text-sm text-muted">Your name and score are saved, and {creator} can see them.</p>}
         {!result && <label className="panel block p-5 text-sm">Your name (shown to {creator})
           <input className="field" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
         </label>}
@@ -59,6 +65,7 @@ export function QuizPlayer({ id, creator, theme, questions }: Props) {
         <p role="alert" className="text-sm text-rose-300">{status}</p>
         {!result && <button type="submit" className="btn-gold w-full" disabled={busy}>{busy ? "Scoring…" : "See my score"}</button>}
       </form>
+      <div className="mt-4 text-center"><ReportLink /></div>
     </main>
   );
 }

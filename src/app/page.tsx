@@ -1,3 +1,4 @@
+import { meta } from "@/lib/meta";
 import Link from "next/link";
 import { ArrowRight, Mail, ScrollText, Sparkles, Star, Users } from "lucide-react";
 import { Hero } from "@/components/hero";
@@ -9,7 +10,7 @@ const more = [
   [Users, "How well do you know me?", "/friendship-quiz", "A quiz for your closest friends."],
 ] as const;
 
-export const metadata = { alternates: { canonical: "/" } };
+export const metadata = meta("HELLO, 2027 — Create Wishes, Memories & New Year Greetings", "Welcome 2027: send a personal wish, write to your future self and share the moment with people you love.", { path: "/" });
 
 export default function Home() {
   return (

@@ -12,7 +12,7 @@ export const POST = post(schema, "admin", 120, async ({ password, id, status }) 
     const { error } = await db!.from("wish_jar").update({ moderation_status: status }).eq("id", id);
     if (error) throw error;
   }
-  const { data, error } = await db!.from("wish_jar").select("id,category,message,author_name").eq("moderation_status", "pending").order("created_at").limit(50);
+  const { data, error } = await db!.from("wish_jar").select("id,category,message").eq("moderation_status", "pending").order("created_at").limit(50);
   if (error) throw error;
   return NextResponse.json({ pending: data });
 });

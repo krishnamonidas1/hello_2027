@@ -1,15 +1,16 @@
 import { z } from "zod";
+import { required } from "./clean";
 
 export const RELATIONSHIPS = ["Best Friend", "Friend", "Someone Special", "Boyfriend", "Girlfriend", "Parents", "Siblings", "Teachers", "Family", "Everyone"] as const;
 export const THEME_IDS = ["midnight", "starlight", "minimal", "romantic", "dreamy"] as const;
 
-const name = z.string().trim().min(1, "Please enter a name").max(40, "Keep the name under 40 characters");
+const name = required("Please enter a name", 40);
 
 export const wishSchema = z.object({
   senderName: name,
   recipientName: name,
   relationship: z.enum(RELATIONSHIPS),
-  message: z.string().trim().min(1, "Write a few words").max(600, "Keep it under 600 characters"),
+  message: required("Write a few words", 600),
   theme: z.enum(THEME_IDS),
 });
 export type Wish = z.infer<typeof wishSchema>;
@@ -26,7 +27,7 @@ export function suggestions(to: string, from: string) {
   const r = to.trim() || "friend", s = from.trim() || "me";
   return [
     ["Warm", `Dear ${r},\n\nAs we step into 2027, I hope this year brings you happiness, beautiful memories, new opportunities, and countless reasons to smile.\n\nThank you for being part of my journey.\n\nHappy New Year 2027!\n\nWith love,\n${s}`],
-    ["Grateful", `Dear ${r},\n\nBefore 2026 ends, I want to say thank you. You made this year better than you know.\n\nMay 2027 be gentle and generous with you.\n\nAlways,\n${s}`],
+    ["Grateful", `Dear ${r},\n\nI want to say thank you. You made 2026 better than you know.\n\nMay 2027 be gentle and generous with you.\n\nAlways,\n${s}`],
     ["Cheerful", `${r}!\n\nNew year, same us, better stories. Let's make 2027 one worth remembering.\n\nHappy New Year!\n\n${s}`],
   ] as const;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { QuizPlayer } from "@/components/quiz-player";
+import { meta } from "@/lib/meta";
 import { getQuiz } from "@/lib/quiz-store";
 
 export const dynamic = "force-dynamic";
@@ -10,9 +11,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { uniqueId } = await params;
   const quiz = await getQuiz(uniqueId);
   const title = quiz ? `How well do you know ${quiz.creatorName}?` : "Quiz not found";
-  const description = "Five questions. Take the quiz at HELLO, 2027.";
-  const images = [{ url: `/og?quiz=${uniqueId}`, width: 1200, height: 630, alt: title }];
-  return { title, description, robots: { index: false, follow: false }, openGraph: { title, description, images }, twitter: { card: "summary_large_image", title, description, images } };
+  const description = quiz ? `${quiz.creatorName} made a five-question quiz. How many can you get right?` : "This quiz is not available.";
+  return meta(title, description, { image: `/og?quiz=${encodeURIComponent(uniqueId)}`, hidden: true });
 }
 
 export default async function Page({ params }: Props) {

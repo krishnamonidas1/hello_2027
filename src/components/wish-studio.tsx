@@ -3,9 +3,11 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useOnce } from "@/lib/once";
 import { RELATIONSHIPS, THEMES, THEME_IDS, suggestions, wishSchema, type Wish } from "@/lib/wish";
 import { GreetingCard } from "./greeting-card";
 import { ShareActions } from "./share-actions";
+import { DeleteLink } from "./delete-link";
 
 const blank: Wish = { senderName: "", recipientName: "", relationship: "Friend", message: "", theme: "midnight" };
 
@@ -13,22 +15,23 @@ export function WishStudio({ stored }: { stored: boolean }) {
   const { register, handleSubmit, control, setValue, reset, formState: { errors, isSubmitting } } =
     useForm<Wish>({ resolver: zodResolver(wishSchema), defaultValues: blank });
   const live = useWatch({ control }) as Wish;
-  const [made, setMade] = useState<{ wish: Wish; path: string } | null>(null);
+  const [made, setMade] = useState<{ wish: Wish; path: string; deletePath?: string } | null>(null);
+  const once = useOnce();
   const [error, setError] = useState("");
   const card = useRef<HTMLDivElement>(null);
 
-  const submit = handleSubmit(async (wish) => {
+  const submit = handleSubmit((wish) => once.run(wish, async (requestId) => {
     setError("");
     try {
-      const res = await fetch("/api/wishes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(wish) });
+      const res = await fetch("/api/wishes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...wish, requestId }) });
       const data = await res.json();
       if (!res.ok) return setError(data.error);
-      setMade({ wish, path: `/w/${data.id}` });
+      setMade({ wish, path: `/w/${data.id}`, deletePath: data.deleteKey && `/delete/wish/${data.id}#${data.deleteKey}` });
       window.scrollTo({ top: 0 });
     } catch {
       setError("You seem to be offline. Please try again.");
     }
-  });
+  }));
 
   if (made) {
     return (
@@ -36,9 +39,10 @@ export function WishStudio({ stored }: { stored: boolean }) {
         <h2 className="font-display text-2xl">Your greeting is sealed</h2>
         <GreetingCard ref={card} wish={made.wish} />
         <ShareActions path={made.path} card={card} />
+        {made.deletePath ? <DeleteLink path={made.deletePath} what="greeting" /> : <p className="text-center text-xs text-muted">This greeting has no delete link.</p>}
         <div className="flex gap-5 text-sm text-gold">
           <Link href={made.path} className="underline">Preview the envelope</Link>
-          <button type="button" className="cursor-pointer underline" onClick={() => { reset(blank); setMade(null); }}>Create another</button>
+          <button type="button" className="cursor-pointer underline" onClick={() => { reset(blank); once.reset(); setMade(null); }}>Create another</button>
         </div>
       </div>
     );

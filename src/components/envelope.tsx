@@ -6,6 +6,7 @@ import confetti from "canvas-confetti";
 import { THEMES, type Wish } from "@/lib/wish";
 import { GreetingCard } from "./greeting-card";
 import { NightSky } from "./night-sky";
+import { ReportLink } from "./report-link";
 
 export function Envelope({ wish }: { wish: Wish }) {
   const [state, setState] = useState<"sealed" | "opening" | "open">("sealed");
@@ -48,6 +49,7 @@ export function Envelope({ wish }: { wish: Wish }) {
           <p className="text-sm text-muted">Create your own experience at HELLO, 2027.</p>
         </motion.div>
       )}
+      <ReportLink />
     </main>
   );
 }

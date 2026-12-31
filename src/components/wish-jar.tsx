@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { CATEGORIES, jarSchema } from "@/lib/jar";
 import { recall, remember } from "@/lib/image";
+import { useOnce } from "@/lib/once";
 
 type Mine = { message: string; category: string };
 type Public = Mine & { id: string };
@@ -10,16 +11,17 @@ const spot = (i: number) => ({ x: ((i * 47) % 130) - 65, y: -Math.floor(i / 4) *
 
 export function WishJar({ stored }: { stored: boolean }) {
   const [mine, setMine] = useState<Mine[]>([]);
-  const [form, setForm] = useState({ name: "", category: "Happiness", message: "", share: false, website: "" });
+  const [form, setForm] = useState({ category: "Happiness", message: "", share: false, website: "" });
   const [status, setStatus] = useState("");
   const [wall, setWall] = useState<Public[]>([]);
   const [wallState, setWallState] = useState<"loading" | "ready" | "error" | "end">("loading");
   const [busy, setBusy] = useState(false);
+  const once = useOnce();
 
   const more = useCallback(async (seen: Public[]) => {
     setWallState("loading");
     try {
-      const res = await fetch(`/api/jar?seen=${seen.slice(-120).map((w) => w.id).join(",")}`);
+      const res = await fetch(`/api/jar?seen=${seen.slice(-120).map((w) => w.id).join(",")}`, { signal: AbortSignal.timeout(10000) });
       if (!res.ok) throw new Error();
       const { wishes } = await res.json();
       setWall([...seen, ...wishes]);
@@ -34,16 +36,20 @@ export function WishJar({ stored }: { stored: boolean }) {
     if (!message) return setStatus("Write your wish first.");
     let note = "Placed in your jar. It stays on this device.";
     if (form.share) {
-      const body = { name: form.name, category: form.category, message, consent: true, website: form.website };
+      const body = { category: form.category, message, consent: true, website: form.website };
       const parsed = jarSchema.safeParse(body);
       if (!parsed.success) return setStatus(parsed.error.issues[0].message);
-      setBusy(true);
-      try {
-        const res = await fetch("/api/jar", { method: "POST", body: JSON.stringify(body) });
-        if (!res.ok) { setBusy(false); return setStatus((await res.json()).error); }
-        note = "Placed in your jar. It will appear on the wall after review.";
-      } catch { setBusy(false); return setStatus("You seem to be offline. Please try again."); }
-      setBusy(false);
+      let saved = false;
+      await once.run(body, async (requestId) => {
+        setBusy(true);
+        try {
+          const res = await fetch("/api/jar", { method: "POST", body: JSON.stringify({ ...body, requestId }) });
+          if (res.ok) { saved = true; once.reset(); } else setStatus((await res.json()).error);
+        } catch { setStatus("You seem to be offline. Please try again."); }
+        setBusy(false);
+      });
+      if (!saved) return;
+      note = "Placed in your jar. It will appear on the wall after review.";
     }
     const next = [...mine, { message, category: form.category }].slice(-40);
     setMine(next);
@@ -74,9 +80,6 @@ export function WishJar({ stored }: { stored: boolean }) {
           </label>
           <label className="block text-sm">Category
             <select className="field" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
-          </label>
-          <label className="block text-sm">Your name (optional, never shown on the wall)
-            <input className="field" maxLength={40} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </label>
           <input tabIndex={-1} aria-hidden autoComplete="off" className="hidden" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
           <label className="flex gap-3 text-sm"><input type="checkbox" disabled={!stored} checked={form.share} onChange={(e) => setForm({ ...form, share: e.target.checked })} className="size-5 accent-[#e8c77b]" />

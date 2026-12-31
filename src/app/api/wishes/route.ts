@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requestIdFrom } from "@/lib/server";
 import { wishSchema } from "@/lib/wish";
 import { createWish, RateLimited } from "@/lib/wish-store";
 
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return fail(parsed.error.issues[0].message, 400);
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
   try {
-    return NextResponse.json({ id: await createWish(parsed.data, ip) }, { status: 201 });
+    return NextResponse.json(await createWish(parsed.data, ip, requestIdFrom(json)), { status: 201 });
   } catch (error) {
     if (error instanceof RateLimited) return fail("You have sent many wishes. Please try again in an hour.", 429);
     console.error(error);

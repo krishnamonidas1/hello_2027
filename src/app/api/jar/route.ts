@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { jarSchema } from "@/lib/jar";
-import { db, fail, post } from "@/lib/server";
+import { db, deriveUuid, duplicate, fail, post } from "@/lib/server";
 
-export const POST = post(jarSchema, "jar", 10, async (w) => {
-  const { error } = await db!.from("wish_jar").insert({ author_name: w.name || null, category: w.category, message: w.message });
-  if (error) throw error;
+export const POST = post(jarSchema, "jar", 10, async (w, _request, requestId) => {
+  const { error } = await db!.from("wish_jar").insert({ id: deriveUuid("jar", requestId, w.category, w.message), category: w.category, message: w.message });
+  if (error && !duplicate(error)) throw error;
   return NextResponse.json({ ok: true }, { status: 201 });
 });
 

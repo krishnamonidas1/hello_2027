@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { meta } from "@/lib/meta";
 import { QuizMaker } from "@/components/quiz-maker";
 import { PageShell, isStored } from "@/components/page-shell";
 
-export const metadata: Metadata = { title: "How well do you know me?", alternates: { canonical: "/friendship-quiz" } };
+export const metadata = meta("How well do you know me?", "Make a five-question quiz and see which friend knows you best.", { path: "/friendship-quiz" });
 
 export default async function Page() {
   return (

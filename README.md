@@ -10,7 +10,7 @@ In this mode each greeting is carried inside its link (long, cannot be deleted).
 
 ## Short links, link previews, Wish Jar and quiz (needs Supabase, free)
 1. Create a project on supabase.com.
-2. In its SQL editor run `supabase/migrations/0001_wishes.sql`, then `0002_experiences.sql`, once each.
+2. In its SQL editor run `supabase/migrations/0001_wishes.sql`, then `0002_experiences.sql`, then `0003_delete_links.sql`, once each. If you already ran the first two, run only the third, **before** deploying this version.
 3. In Vercel > Settings > Environment Variables add:
    - `SUPABASE_URL` (the project URL)
    - `SUPABASE_SERVICE_ROLE_KEY` (the secret / service_role key; keep it private)
@@ -33,3 +33,6 @@ The preview picture draws names written in Latin letters only. Names in other sc
 
 Preview the midnight celebration at `/?preview=celebrate`.
 
+
+## Report link
+Set `NEXT_PUBLIC_REPORT_EMAIL` (or edit `src/lib/report.ts`) and redeploy. It opens the visitor's mail app, and the address is visible to them.

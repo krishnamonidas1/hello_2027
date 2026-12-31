@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { meta } from "@/lib/meta";
 import { connection } from "next/server";
 import { WishStudio } from "@/components/wish-studio";
 
-export const metadata: Metadata = { title: "Send someone a wish", alternates: { canonical: "/send-wish" } };
+export const metadata = meta("Send someone a wish", "Write a personal New Year greeting, seal it in an envelope and share the link.", { path: "/send-wish" });
 
 export default async function Page() {
   await connection(); // read server settings at request time

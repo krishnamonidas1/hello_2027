@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { meta } from "@/lib/meta";
+import { ReportLink } from "@/components/report-link";
 import { notFound } from "next/navigation";
 import { LetterCard } from "@/components/letter-card";
 import { letterSchema } from "@/lib/letter";
 import { db } from "@/lib/server";
 
-export const metadata: Metadata = { title: "A letter to the future", robots: { index: false, follow: false } };
+export const metadata = meta("A letter to the future", "A private letter written at HELLO, 2027.", { hidden: true });
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -13,5 +14,5 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (error) throw error;
   const letter = letterSchema.safeParse(data?.responses);
   if (!letter.success) notFound();
-  return <main className="flex min-h-svh flex-col items-center px-4 pt-24 pb-16"><LetterCard letter={letter.data} /></main>;
+  return <main className="flex min-h-svh flex-col items-center px-4 pt-24 pb-16"><LetterCard letter={letter.data} /><ReportLink /></main>;
 }

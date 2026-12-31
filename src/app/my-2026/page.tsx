@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { meta } from "@/lib/meta";
 import { StoryStudio } from "@/components/story-studio";
 import { PageShell } from "@/components/page-shell";
 
-export const metadata: Metadata = { title: "My 2026 story", alternates: { canonical: "/my-2026" } };
+export const metadata = meta("My 2026 story", "Turn your year into six story cards, in your own words.", { path: "/my-2026" });
 
 export default async function Page() {
   return (
