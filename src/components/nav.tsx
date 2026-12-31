@@ -10,7 +10,7 @@ const links = [["/", "Home"], ["/#experiences", "Experiences"], ["/about", "Abou
 
 export function Nav() {
   const [open, setOpen] = useState(false);
-  const shared = usePathname().startsWith("/wish/"); // recipients get a distraction-free page
+  const shared = /^\/(wish|w|quiz|letter)\//.test(usePathname()); // recipients get a distraction-free page
   return (
     <header className="absolute inset-x-0 top-0 z-30">
       <nav aria-label="Main" className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4">

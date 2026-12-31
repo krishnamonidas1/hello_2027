@@ -16,6 +16,10 @@ export default function About() {
           : "Your greeting is not saved in a database. It is carried inside the link itself."}{" "}
         Anyone who has the link can read the greeting, so leave out anything sensitive.
       </p>
+      <p className="mt-3 text-muted">
+        2026 story answers and private jar wishes stay on your device. A future letter is stored only if you tick save.
+        {stored && " Public wishes are reviewed before they appear. Quizzes, and the names and scores of people who answer them, are saved."}
+      </p>
       <Link href="/send-wish" className="btn-gold mt-8">Send a wish</Link>
     </main>
   );

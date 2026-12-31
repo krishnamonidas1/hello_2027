@@ -1,12 +1,8 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
+import { allowed, db, sha256, shortId } from "./server";
 import { wishSchema, type Wish } from "./wish";
 
-const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const db = url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
-
-const STORED_ID = /^[A-Za-z0-9_-]{22}$/; // 128 random bits
+const STORED_ID = /^([A-Za-z0-9]{10}|[A-Za-z0-9_-]{22})$/;
 const LINK_PREFIX = "l."; // wish carried inside the link (no database)
 
 export class RateLimited extends Error {}
@@ -15,12 +11,10 @@ export async function createWish(wish: Wish, ip: string): Promise<string> {
   if (!db) {
     return LINK_PREFIX + Buffer.from(JSON.stringify([wish.senderName, wish.recipientName, wish.relationship, wish.message, wish.theme])).toString("base64url");
   }
-  const bucket = createHash("sha256").update(`${key}:${ip}`).digest("hex");
-  const limit = await db.rpc("hit_rate_limit", { p_bucket: bucket, p_max: 20, p_seconds: 3600 });
-  if (limit.error) throw limit.error;
-  if (!limit.data) throw new RateLimited();
+  // Same bucket as before, so existing counts carry over.
+  if (!(await allowed(sha256(`${process.env.SUPABASE_SERVICE_ROLE_KEY}:${ip}`), 20))) throw new RateLimited();
 
-  const id = randomBytes(16).toString("base64url");
+  const id = shortId();
   const { error } = await db.from("wishes").insert({
     id, sender_name: wish.senderName, recipient_name: wish.recipientName,
     relationship: wish.relationship, message: wish.message, theme: wish.theme,

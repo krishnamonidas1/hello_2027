@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ArrowRight, Mail, ScrollText, Sparkles, Star, Users } from "lucide-react";
 import { Hero } from "@/components/hero";
 
-const later = [
-  [ScrollText, "Letter to my future self", "Write to the person you are becoming."],
-  [Sparkles, "My 2026 story", "Turn your year into six story cards."],
-  [Star, "The wish jar", "Some dreams are too beautiful to leave unwritten."],
-  [Users, "How well do you know me?", "A quiz for your closest friends."],
+const more = [
+  [ScrollText, "Letter to my future self", "/future-self", "Write to the person you are becoming."],
+  [Sparkles, "My 2026 story", "/my-2026", "Turn your year into six story cards."],
+  [Star, "The wish jar", "/wish-jar", "Some dreams are too beautiful to leave unwritten."],
+  [Users, "How well do you know me?", "/friendship-quiz", "A quiz for your closest friends."],
 ] as const;
 
 export const metadata = { alternates: { canonical: "/" } };
@@ -23,13 +23,14 @@ export default function Home() {
           <p className="mt-2 max-w-lg text-muted">Write a personal greeting, seal it in an envelope and share the link.</p>
           <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-gold">Create a greeting <ArrowRight size={16} className="transition group-hover:translate-x-1" /></span>
         </Link>
-        <h3 className="mt-12 text-xs uppercase tracking-[0.3em] text-muted">Arriving in a later chapter</h3>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-          {later.map(([Icon, title, text]) => (
-            <li key={title} className="rounded-3xl border border-line p-6">
-              <Icon className="text-gold/70" size={20} />
-              <p className="mt-3 font-display text-lg">{title}</p>
-              <p className="mt-1 text-sm text-muted">{text}</p>
+          {more.map(([Icon, title, href, text]) => (
+            <li key={title}>
+              <Link href={href} className="block h-full rounded-3xl border border-line p-6 transition hover:border-gold">
+                <Icon className="text-gold" size={20} />
+                <p className="mt-3 font-display text-lg">{title}</p>
+                <p className="mt-1 text-sm text-muted">{text}</p>
+              </Link>
             </li>
           ))}
         </ul>

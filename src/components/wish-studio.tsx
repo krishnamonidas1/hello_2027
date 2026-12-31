@@ -23,7 +23,7 @@ export function WishStudio({ stored }: { stored: boolean }) {
       const res = await fetch("/api/wishes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(wish) });
       const data = await res.json();
       if (!res.ok) return setError(data.error);
-      setMade({ wish, path: `/wish/${data.id}` });
+      setMade({ wish, path: `/w/${data.id}` });
       window.scrollTo({ top: 0 });
     } catch {
       setError("You seem to be offline. Please try again.");
